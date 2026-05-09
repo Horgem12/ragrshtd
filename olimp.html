@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Олимпиада по информатике | 100 вопросов | СибГИУ</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+            background: linear-gradient(135deg, #0b2b44 0%, #1a4d6f 100%);
+            background-attachment: fixed;
+            min-height: 100vh;
+            padding: 30px 20px 60px;
+            color: #f0f4fa;
+            user-select: none;
+        }
+        .olympiad-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: rgba(255,255,255,0.95);
+            border-radius: 32px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+        .quiz-header { background: #002642; padding: 24px 32px; border-bottom: 4px solid #ffb347; }
+        .timer { background: #ff4444; color: white; padding: 8px 20px; border-radius: 50px; font-weight: bold; font-size: 1.1rem; display: inline-flex; align-items: center; gap: 8px; }
+        .timer.low { background: #ff0000; animation: pulse 1s infinite; }
+        @keyframes pulse { 0% { transform: scale(1); } 50% { transform: scale(1.08); } }
+        .quiz-header h1 { font-size: 1.9rem; margin-bottom: 8px; color: white; }
+        .sub { font-size: 1rem; opacity: 0.85; display: flex; gap: 20px; flex-wrap: wrap; justify-content: space-between; align-items: center; margin-top: 12px; color: white; }
+        .progress-badge { background: #1e5a7d; border-radius: 40px; padding: 6px 16px; font-size: 0.9rem; font-weight: 500; }
+        .questions-nav { background: #eef2f7; padding: 16px 24px; display: flex; flex-wrap: wrap; gap: 10px; border-bottom: 1px solid #cbd5e1; max-height: 180px; overflow-y: auto; }
+        .nav-question-btn { width: 48px; height: 48px; border-radius: 60px; background: white; border: 2px solid #cbd5e6; font-weight: bold; font-size: 1rem; cursor: pointer; transition: all 0.2s; color: #1e293b; }
+        .nav-question-btn.active { background: #0055bb; border-color: #0055bb; color: white; transform: scale(1.05); }
+        .nav-question-btn.answered { background: #2e7d32; border-color: #2e7d32; color: white; }
+        .question-card { padding: 30px 32px 40px; background: white; color: #0f172a; min-height: 550px; }
+        .question-text { font-size: 1.55rem; font-weight: 600; margin-bottom: 28px; line-height: 1.3; border-left: 6px solid #ffb347; padding-left: 20px; }
+        .options-list { display: flex; flex-direction: column; gap: 16px; margin-bottom: 40px; }
+        .option-item { background: #f8fafc; border: 2px solid #e2e8f0; border-radius: 20px; padding: 14px 20px; display: flex; align-items: center; cursor: pointer; transition: all 0.2s; user-select: none; }
+        .option-item:hover { background: #eef2ff; border-color: #94a3b8; }
+        .option-item.selected { background: #e0f2fe; border-color: #0284c7; }
+        .option-radio { width: 24px; height: 24px; border-radius: 50%; border: 2px solid #475569; background: white; margin-right: 18px; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
+        .option-item.selected .option-radio { background: #0284c7; border-color: #0284c7; box-shadow: inset 0 0 0 4px white; }
+        .option-text { font-size: 1rem; line-height: 1.4; flex: 1; }
+        .btn { padding: 12px 28px; border-radius: 60px; font-weight: bold; font-size: 1rem; border: none; cursor: pointer; transition: 0.2s; margin: 0 8px; }
+        .btn-primary { background: #0055bb; color: white; }
+        .btn-primary:hover { background: #003f8a; }
+        .btn-outline { background: transparent; color: #0055bb; border: 2px solid #0055bb; }
+        .result-area { background: #f1f5f9; margin: 0 20px 20px 20px; border-radius: 24px; padding: 40px 28px; text-align: center; }
+        .result-score { font-size: 2.2rem; font-weight: 800; color: #0f3b5c; }
+        
+        /* Кнопка входа / пользователь + кнопка выхода */
+        .login-btn {
+            position: absolute;
+            top: 20px;
+            right: 40px;
+            padding: 10px 25px;
+            background-color: #ffffff;
+            color: #0055bb;
+            text-decoration: none;
+            font-weight: bold;
+            font-size: 16px;
+            border: 2px solid #0055bb;
+            border-radius: 5px;
+            transition: all 0.3s ease;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            z-index: 100;
+        }
+        
+        .login-btn:hover {
+            background-color: #0055bb;
+            color: #ffffff;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+        }
+        
+        .logout-btn {
+            position: absolute;
+            top: 20px;
+            right: 180px;
+            padding: 10px 20px;
+            background-color: #ff4444;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            z-index: 100;
+        }
+        
+        .logout-btn:hover {
+            background-color: #cc0000;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+        }
+    </style>
+</head>
+<body>
+
+<!-- Кнопка "Вход" / Логин пользователя -->
+<a href="main.html" id="authButton" class="login-btn">
+    <span class="user-icon">👤</span>
+    <span id="buttonText">Вход</span>
+</a>
+
+<div class="olympiad-container">
+    <div class="quiz-header">
+        <h1>Олимпиада по информатике — 100 вопросов</h1>
+        <div class="sub">
+            <div>Университетский колледж СибГИУ</div>
+            <div style="display: flex; align-items: center; gap: 15px;">
+                <div class="progress-badge" id="answeredCounter">Отвечено: 0 / 100</div>
+                <div class="timer" id="timer">⏱ 80:00</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="questions-nav" id="questionsNav"></div>
+
+    <div class="question-card" id="questionCard">
+        <div class="question-text" id="questionText"></div>
+        <div class="options-list" id="optionsContainer"></div>
+        
+        <div style="text-align: center; margin-top: 30px;">
+            <button class="btn btn-outline" id="prevBtn">◀ Предыдущий</button>
+            <button class="btn btn-primary" id="nextBtn">Следующий ▶</button>
+            <button class="btn btn-success" id="submitQuizBtn" style="background:#2e7d32;">Завершить олимпиаду</button>
+        </div>
+    </div>
+
+    <div id="resultBlock" style="display: none;">
+        <div class="result-area">
+            <div class="result-score" id="finalScore"></div>
+            <button class="btn btn-primary" style="margin-top: 30px;" onclick="window.location.href='certificate-form.html'">Получить сертификат →</button>
+        </div>
+    </div>
+</div>
+
+<script>
+// ==================== 100 ВОПРОСОВ (точно 100 штук) ====================
+const RAW_QUESTIONS = [
+    { text: "Что из следующего является корректным описанием алгоритма сортировки слиянием (Merge Sort) в худшем случае?", options: ["Временная сложность O(n log n), дополнительная память O(n)", "Временная сложность O(n²), дополнительная память O(1)", "Временная сложность O(n log n), дополнительная память O(log n)", "Сортировка слиянием неустойчива и требует O(n²) сравнений"], correctAnswerText: "Временная сложность O(n log n), дополнительная память O(n)" },
+    { text: "Какое значение вернёт функция в Python: `def mystery(lst): return [x for x in lst if type(x) == int and x % 2 == 0]` на входе `[3, '8', 7, 4, 6, 'hello', 9, 2]`?", options: ["[4, 6, 2]", "[4, 6]", "[2, 4, 6]", "Ошибка TypeError"], correctAnswerText: "[4, 6, 2]" },
+    { text: "В реляционной базе данных есть таблицы: Студенты(id, name) и Оценки(student_id, subject, mark). Какой SQL-запрос выведет имена студентов, у которых средний балл выше 4.0?", options: ["SELECT name FROM Студенты JOIN Оценки ON id=student_id GROUP BY name HAVING AVG(mark) > 4.0;", "SELECT name FROM Студенты WHERE id IN (SELECT student_id FROM Оценки WHERE AVG(mark) > 4.0);", "SELECT name, AVG(mark) FROM Студенты, Оценки WHERE id=student_id GROUP BY name;", "SELECT name FROM Студенты WHERE AVG(mark) > 4.0;"], correctAnswerText: "SELECT name FROM Студенты JOIN Оценки ON id=student_id GROUP BY name HAVING AVG(mark) > 4.0;" },
+    { text: "Рассмотрите фрагмент кода на C++: `int a = 5; int &b = a; int c = 10; b = c;` Чему равны a и b после выполнения?", options: ["a = 10, b = 10 (ссылка на a)", "a = 5, b = 10", "a = 10, b = 5", "Ошибка компиляции: ссылку нельзя переназначить"], correctAnswerText: "a = 10, b = 10 (ссылка на a)" },
+    { text: "Какой протокол используется для автоматической настройки IP-адреса в локальной сети?", options: ["DHCP", "DNS", "ARP", "HTTP"], correctAnswerText: "DHCP" },
+    { text: "Что выведет код на Python? `def gen(): yield 1; yield 2; return 3; g = gen(); print(next(g)); print(next(g)); print(next(g, 'end'))`", options: ["1 2 end", "1 2 3", "1 2 и исключение StopIteration", "1 2 None"], correctAnswerText: "1 2 end" },
+    { text: "Какое логическое выражение эквивалентно `¬(A ∧ B) → C`?", options: ["(A ∧ B) ∨ C", "¬(A ∧ B) ∨ C", "¬A ∨ ¬B ∨ C", "A ∧ B ∧ ¬C"], correctAnswerText: "(A ∧ B) ∨ C" },
+    { text: "В стек помещаются числа 1,2,3,4 по очереди, затем извлекаются два элемента. Какое число на вершине?", options: ["2", "1", "3", "4"], correctAnswerText: "2" },
+    { text: "Что такое инкапсуляция в ООП?", options: ["Сокрытие внутреннего состояния и доступ через методы", "Один интерфейс — много реализаций", "Создание новых классов на основе существующих", "Связывание данных с методами"], correctAnswerText: "Сокрытие внутреннего состояния и доступ через методы" },
+    { text: "Какой индекс в СУБД обеспечивает поиск за O(log n) и поддерживает сортировку?", options: ["B-Tree", "Hash-индекс", "Bitmap", "Кластерный индекс"], correctAnswerText: "B-Tree" },
+    { text: "Что такое коллизия хэш-функции?", options: ["Разные входные данные дают одинаковый хэш", "Одинаковые данные дают разный хэш", "Ошибка при вычислении хэша", "Переполнение буфера"], correctAnswerText: "Разные входные данные дают одинаковый хэш" },
+    { text: "Какой алгоритм используется для поиска кратчайшего пути во взвешенном графе с неотрицательными весами?", options: ["Алгоритм Дейкстры", "Алгоритм Флойда-Уоршелла", "Поиск в глубину", "Алгоритм Прима"], correctAnswerText: "Алгоритм Дейкстры" },
+    { text: "Что такое deadlock в операционных системах?", options: ["Взаимная блокировка процессов", "Утечка памяти", "Бесконечный цикл", "Отказ оборудования"], correctAnswerText: "Взаимная блокировка процессов" },
+    { text: "Какой из следующих языков является строго типизированным со статической типизацией?", options: ["Java", "Python", "JavaScript", "PHP"], correctAnswerText: "Java" },
+    { text: "Что такое TCP 3-way handshake?", options: ["SYN, SYN-ACK, ACK", "ACK, SYN, FIN", "SYN, ACK, FIN", "ACK, ACK, SYN"], correctAnswerText: "SYN, SYN-ACK, ACK" },
+    { text: "Какая команда Git создает новую ветку и переключается на неё?", options: ["git checkout -b branch_name", "git branch branch_name", "git switch branch_name", "git merge branch_name"], correctAnswerText: "git checkout -b branch_name" },
+    { text: "Что такое нормализация базы данных?", options: ["Устранение избыточности и аномалий", "Ускорение запросов", "Шифрование данных", "Резервное копирование"], correctAnswerText: "Устранение избыточности и аномалий" },
+    { text: "Какой принцип SOLID означает, что класс должен иметь только одну причину для изменения?", options: ["Single Responsibility", "Open/Closed", "Liskov Substitution", "Interface Segregation"], correctAnswerText: "Single Responsibility" },
+    { text: "Что выведет `console.log(typeof null)` в JavaScript?", options: ["object", "null", "undefined", "boolean"], correctAnswerText: "object" },
+    { text: "Какой протокол используется для безопасной передачи данных в интернете?", options: ["HTTPS", "HTTP", "FTP", "SMTP"], correctAnswerText: "HTTPS" },
+    { text: "Что такое рекурсия?", options: ["Функция, вызывающая саму себя", "Циклический алгоритм", "Вложенный цикл", "Обход дерева"], correctAnswerText: "Функция, вызывающая саму себя" },
+    { text: "Какова сложность алгоритма бинарного поиска в отсортированном массиве?", options: ["O(log n)", "O(n)", "O(n log n)", "O(1)"], correctAnswerText: "O(log n)" },
+    { text: "Что такое Docker?", options: ["Платформа для контейнеризации", "Система контроля версий", "База данных", "Фреймворк"], correctAnswerText: "Платформа для контейнеризации" },
+    { text: "Какой тег HTML используется для вставки JavaScript?", options: ["<script>", "<js>", "<javascript>", "<code>"], correctAnswerText: "<script>" },
+    { text: "Что такое CSS-селектор '.class'?", options: ["Выбирает элементы с указанным классом", "Выбирает элемент по id", "Выбирает все элементы", "Выбирает дочерние элементы"], correctAnswerText: "Выбирает элементы с указанным классом" },
+    { text: "Что такое AJAX?", options: ["Асинхронный обмен данными с сервером", "Язык программирования", "База данных", "Фреймворк"], correctAnswerText: "Асинхронный обмен данными с сервером" },
+    { text: "Какой тип данных в Python является неизменяемым?", options: ["tuple", "list", "dict", "set"], correctAnswerText: "tuple" },
+    { text: "Что такое SQL-инъекция?", options: ["Внедрение вредоносного SQL-кода", "Оптимизация запросов", "Создание индексов", "Резервное копирование"], correctAnswerText: "Внедрение вредоносного SQL-кода" },
+    { text: "Какой порт используется для HTTPS?", options: ["443", "80", "22", "3306"], correctAnswerText: "443" },
+    { text: "Что такое RAID 1?", options: ["Зеркалирование дисков", "Чередование дисков", "Чередование с четностью", "Без избыточности"], correctAnswerText: "Зеркалирование дисков" },
+    { text: "Какой алгоритм шифрования является симметричным?", options: ["AES", "RSA", "ECC", "DSA"], correctAnswerText: "AES" },
+    { text: "Что такое NoSQL?", options: ["Нереляционные базы данных", "Язык запросов", "Реляционная СУБД", "Система кэширования"], correctAnswerText: "Нереляционные базы данных" },
+    { text: "Что такое JIT-компиляция?", options: ["Компиляция во время выполнения", "Предварительная компиляция", "Интерпретация кода", "Динамическая типизация"], correctAnswerText: "Компиляция во время выполнения" },
+    { text: "Какой метод HTTP является идемпотентным?", options: ["PUT", "POST", "PATCH", "DELETE не идемпотентен"], correctAnswerText: "PUT" },
+    { text: "Что такое REST API?", options: ["Архитектурный стиль для API", "Протокол передачи данных", "База данных", "Язык программирования"], correctAnswerText: "Архитектурный стиль для API" },
+    { text: "Что такое Big O notation?", options: ["Оценка сложности алгоритма", "Тип данных", "Структура данных", "Язык программирования"], correctAnswerText: "Оценка сложности алгоритма" },
+    { text: "Что такое виртуальная память?", options: ["Расширение ОЗУ за счет диска", "Кэш процессора", "Постоянная память", "Регистры процессора"], correctAnswerText: "Расширение ОЗУ за счет диска" },
+    { text: "Что такое кросс-сайт скриптинг (XSS)?", options: ["Внедрение вредоносного скрипта", "Кража сессий", "SQL-инъекция", "DoS-атака"], correctAnswerText: "Внедрение вредоносного скрипта" },
+    { text: "Какой принцип ООП позволяет использовать объекты разных классов через единый интерфейс?", options: ["Полиморфизм", "Наследование", "Инкапсуляция", "Абстракция"], correctAnswerText: "Полиморфизм" },
+    { text: "Что такое паттерн Singleton?", options: ["Одиночка — один экземпляр класса", "Фабрика объектов", "Строитель", "Наблюдатель"], correctAnswerText: "Одиночка — один экземпляр класса" },
+    { text: "Какой алгоритм используется для сжатия данных без потерь?", options: ["LZ77", "JPEG", "MP3", "AAC"], correctAnswerText: "LZ77" },
+    { text: "Что такое IPv6?", options: ["Протокол следующего поколения, 128 бит", "IPv4 с расширением", "Транспортный протокол", "Протокол маршрутизации"], correctAnswerText: "Протокол следующего поколения, 128 бит" },
+    { text: "Что такое CI/CD?", options: ["Непрерывная интеграция и доставка", "Язык программирования", "Система контроля версий", "База данных"], correctAnswerText: "Непрерывная интеграция и доставка" },
+    { text: "Что такое garbage collector?", options: ["Автоматическое управление памятью", "Сборщик мусора в коде", "Очистка диска", "Дефрагментация"], correctAnswerText: "Автоматическое управление памятью" },
+    { text: "Что такое MVC?", options: ["Model-View-Controller — архитектурный паттерн", "База данных", "Язык разметки", "Протокол"], correctAnswerText: "Model-View-Controller — архитектурный паттерн" },
+    { text: "Какой тип шины данных в современных компьютерах?", options: ["PCI Express", "ISA", "EISA", "VESA"], correctAnswerText: "PCI Express" },
+    { text: "Что такое семантическая версия?", options: ["MAJOR.MINOR.PATCH", "Год.месяц.день", "Версия по дате", "Произвольная нумерация"], correctAnswerText: "MAJOR.MINOR.PATCH" },
+    { text: "Что такое WebSocket?", options: ["Двунаправленный протокол связи", "HTTP/2", "Фреймворк", "База данных"], correctAnswerText: "Двунаправленный протокол связи" },
+    { text: "Какой алгоритм асинхронного программирования используется в JavaScript?", options: ["Promise/async-await", "Многопоточность", "Корутины", "Акторы"], correctAnswerText: "Promise/async-await" },
+    { text: "Что такое микросервисная архитектура?", options: ["Разделение приложения на независимые сервисы", "Монолитное приложение", "Серверлес", "Клиент-сервер"], correctAnswerText: "Разделение приложения на независимые сервисы" },
+
+    // Вопросы 51-100
+    { text: "Что означает аббревиатура FIFO в структурах данных?", options: ["First In First Out", "Fast Input Fast Output", "File Input File Output", "First Index First Out"], correctAnswerText: "First In First Out" },
+    { text: "Какой оператор в Python используется для проверки принадлежности элемента множеству?", options: ["in", "is", "==", "contains"], correctAnswerText: "in" },
+    { text: "Что такое Big Data?", options: ["Данные, объем которых превышает возможности традиционных СУБД", "Большие числа в программировании", "База данных большого размера", "Алгоритм обработки данных"], correctAnswerText: "Данные, объем которых превышает возможности традиционных СУБД" },
+    { text: "Какой протокол транспортного уровня обеспечивает надежную доставку данных?", options: ["TCP", "UDP", "IP", "ICMP"], correctAnswerText: "TCP" },
+    { text: "Что делает оператор `break` внутри цикла?", options: ["Полностью прерывает выполнение цикла", "Переходит к следующей итерации", "Завершает программу", "Вызывает ошибку"], correctAnswerText: "Полностью прерывает выполнение цикла" },
+    { text: "Какой из перечисленных языков является компилируемым?", options: ["C++", "Python", "JavaScript", "PHP"], correctAnswerText: "C++" },
+    { text: "Что такое ORM?", options: ["Object-Relational Mapping", "Object Relation Model", "Online Relational Mapping", "Object Record Manager"], correctAnswerText: "Object-Relational Mapping" },
+    { text: "Какой метод используется для добавления элемента в конец списка в Python?", options: ["append()", "add()", "push()", "insert()"], correctAnswerText: "append()" },
+    { text: "Что такое кэширование?", options: ["Хранение часто используемых данных в быстром доступе", "Удаление старых данных", "Сжатие файлов", "Шифрование данных"], correctAnswerText: "Хранение часто используемых данных в быстром доступе" },
+    { text: "Какой алгоритм сортировки считается самым быстрым в среднем случае?", options: ["Быстрая сортировка (Quick Sort)", "Сортировка пузырьком", "Сортировка вставками", "Сортировка выбором"], correctAnswerText: "Быстрая сортировка (Quick Sort)" },
+    { text: "Что такое API?", options: ["Application Programming Interface", "Advanced Programming Interface", "Automated Program Interaction", "Application Process Interface"], correctAnswerText: "Application Programming Interface" },
+    { text: "Какой тег HTML5 используется для создания прогресс-бара?", options: ["<progress>", "<meter>", "<bar>", "<progress-bar>"], correctAnswerText: "<progress>" },
+    { text: "Что означает принцип KISS в программировании?", options: ["Keep It Simple, Stupid", "Keep It Short and Simple", "Keep It Secure and Safe", "Keep It Structured"], correctAnswerText: "Keep It Simple, Stupid" },
+    { text: "Какой порт по умолчанию используется для SSH?", options: ["22", "21", "80", "443"], correctAnswerText: "22" },
+    { text: "Что такое рефакторинг кода?", options: ["Улучшение структуры кода без изменения его поведения", "Написание нового функционала", "Исправление багов", "Оптимизация производительности"], correctAnswerText: "Улучшение структуры кода без изменения его поведения" },
+    { text: "Какой из следующих типов данных в JavaScript является примитивным?", options: ["string", "object", "array", "function"], correctAnswerText: "string" },
+    { text: "Что делает команда `git pull`?", options: ["Загружает изменения из удалённого репозитория и сливает их", "Отправляет изменения на сервер", "Создаёт новую ветку", "Отменяет последний коммит"], correctAnswerText: "Загружает изменения из удалённого репозитория и сливает их" },
+    { text: "Что такое машинное обучение?", options: ["Раздел ИИ, где система обучается на данных", "Написание алгоритмов вручную", "Создание баз данных", "Разработка интерфейсов"], correctAnswerText: "Раздел ИИ, где система обучается на данных" },
+    { text: "Какой цикл в Python используется для перебора элементов коллекции?", options: ["for", "while", "do-while", "foreach"], correctAnswerText: "for" },
+    { text: "Что такое SQL?", options: ["Structured Query Language", "Simple Query Language", "System Query Language", "Standard Query Logic"], correctAnswerText: "Structured Query Language" },
+    { text: "Какой метод HTTP используется для получения данных?", options: ["GET", "POST", "PUT", "DELETE"], correctAnswerText: "GET" },
+    { text: "Что такое виртуализация?", options: ["Создание виртуальных версий компьютеров и ресурсов", "Сжатие данных", "Шифрование", "Резервное копирование"], correctAnswerText: "Создание виртуальных версий компьютеров и ресурсов" },
+    { text: "Какой из алгоритмов поиска работает только на отсортированных данных?", options: ["Бинарный поиск", "Линейный поиск", "Хэш-поиск", "Поиск в ширину"], correctAnswerText: "Бинарный поиск" },
+    { text: "Что такое JSON?", options: ["Формат обмена данными", "Язык программирования", "База данных", "Протокол"], correctAnswerText: "Формат обмена данными" },
+    { text: "Какой принцип SOLID отвечает за подстановку Барбары Лисков?", options: ["Liskov Substitution Principle", "Single Responsibility", "Open/Closed", "Interface Segregation"], correctAnswerText: "Liskov Substitution Principle" },
+    { text: "Что такое DDoS-атака?", options: ["Распределённая атака на отказ в обслуживании", "Взлом пароля", "SQL-инъекция", "Фишинг"], correctAnswerText: "Распределённая атака на отказ в обслуживании" },
+    { text: "Какой оператор в JavaScript используется для строгого сравнения?", options: ["===", "==", "=", "!=="], correctAnswerText: "===" },
+    { text: "Что такое Scrum?", options: ["Методология гибкой разработки ПО", "Язык программирования", "Тип базы данных", "Протокол сети"], correctAnswerText: "Методология гибкой разработки ПО" },
+    { text: "Какой тег HTML используется для создания нумерованного списка?", options: ["<ol>", "<ul>", "<li>", "<dl>"], correctAnswerText: "<ol>" },
+    { text: "Что такое нейронная сеть?", options: ["Математическая модель, имитирующая работу мозга", "Тип процессора", "База данных", "Алгоритм сортировки"], correctAnswerText: "Математическая модель, имитирующая работу мозга" },
+    { text: "Какой из следующих языков используется преимущественно для разработки Android-приложений?", options: ["Kotlin", "Swift", "C#", "Ruby"], correctAnswerText: "Kotlin" },
+    { text: "Что делает конструкция `try...catch`?", options: ["Обрабатывает исключения", "Создаёт цикл", "Определяет класс", "Импортирует модуль"], correctAnswerText: "Обрабатывает исключения" },
+    { text: "Что такое HTTPS?", options: ["HTTP с шифрованием (SSL/TLS)", "Быстрый вариант HTTP", "HTTP для мобильных устройств", "HTTP версии 2"], correctAnswerText: "HTTP с шифрованием (SSL/TLS)" },
+    { text: "Какой алгоритм используется для нахождения минимального остовного дерева?", options: ["Алгоритм Прима или Краскала", "Алгоритм Дейкстры", "Алгоритм Беллмана-Форда", "Поиск в глубину"], correctAnswerText: "Алгоритм Прима или Краскала" },
+    { text: "Что такое Event Loop в JavaScript?", options: ["Механизм обработки асинхронных операций", "Цикл for", "Тип данных", "Браузерный API"], correctAnswerText: "Механизм обработки асинхронных операций" },
+    { text: "Какой порт используется для MySQL по умолчанию?", options: ["3306", "5432", "27017", "8080"], correctAnswerText: "3306" },
+    { text: "Что такое immutable объект?", options: ["Объект, состояние которого нельзя изменить после создания", "Объект, который нельзя копировать", "Объект без методов", "Объект только для чтения"], correctAnswerText: "Объект, состояние которого нельзя изменить после создания" },
+    { text: "Что такое Kubernetes?", options: ["Система оркестрации контейнеров", "Язык программирования", "База данных", "Фреймворк"], correctAnswerText: "Система оркестрации контейнеров" },
+    { text: "Какой метод массива в JavaScript возвращает новый массив с отфильтрованными элементами?", options: ["filter()", "map()", "reduce()", "forEach()"], correctAnswerText: "filter()" },
+    { text: "Что такое криптография?", options: ["Наука о методах шифрования и защиты информации", "Создание ключей", "Взлом систем", "Сжатие данных"], correctAnswerText: "Наука о методах шифрования и защиты информации" },
+    { text: "Какой из следующих протоколов является stateless?", options: ["HTTP", "TCP", "FTP", "SMTP"], correctAnswerText: "HTTP" },
+    { text: "Что такое Lambda-функция в Python?", options: ["Анонимная функция", "Функция высшего порядка", "Рекурсивная функция", "Метод класса"], correctAnswerText: "Анонимная функция" },
+    { text: "Что такое CI/CD в DevOps?", options: ["Непрерывная интеграция и непрерывная доставка", "Контроль версий", "Мониторинг", "Тестирование"], correctAnswerText: "Непрерывная интеграция и непрерывная доставка" },
+    { text: "Какой тип памяти используется для хранения локальных переменных в функции?", options: ["Стек", "Куча", "Регистры", "Постоянная память"], correctAnswerText: "Стек" },
+    { text: "Что такое CORS?", options: ["Cross-Origin Resource Sharing", "Cross-Origin Request System", "Client Origin Resource Sharing", "Code Origin Resource System"], correctAnswerText: "Cross-Origin Resource Sharing" },
+    { text: "Какой алгоритм используется для поиска подстроки в строке эффективно?", options: ["Алгоритм Кнута-Морриса-Пратта (KMP)", "Простой перебор", "Бинарный поиск", "Хэширование"], correctAnswerText: "Алгоритм Кнута-Морриса-Пратта (KMP)" },
+    { text: "Что такое GraphQL?", options: ["Язык запросов для API", "База данных", "Протокол", "Фреймворк"], correctAnswerText: "Язык запросов для API" },
+    { text: "Что означает аббревиатуру OOP?", options: ["Object-Oriented Programming", "Object Operation Protocol", "Online Object Programming", "Organized Object Processing"], correctAnswerText: "Object-Oriented Programming" },
+    { text: "Какой из следующих инструментов используется для контейнеризации?", options: ["Docker", "Git", "Jenkins", "Kubernetes"], correctAnswerText: "Docker" },
+    { text: "Что означает аббревиатура API?", options: ["Application Programming Interface", "Advanced Programming Interface", "Automated Program Interaction", "Application Process Interface"], correctAnswerText: "Application Programming Interface" }
+];
+
+function shuffleArray(arr) {
+    for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+    }
+    return arr;
+}
+
+function buildQuestions() {
+    return RAW_QUESTIONS.map(raw => {
+        const shuffled = shuffleArray([...raw.options]);
+        return {
+            text: raw.text,
+            options: shuffled,
+            correctText: raw.correctAnswerText
+        };
+    });
+}
+
+let QUESTIONS = buildQuestions();
+let userAnswers = new Array(QUESTIONS.length).fill(null);
+let currentIndex = 0;
+let quizFinished = false;
+let timeLeft = 4800;
+
+const STORAGE_KEY = 'sibgiu_olympiad_session_progress';
+
+function loadProgress() {
+    const currentUser = localStorage.getItem('currentUser');
+    if (!currentUser) return;
+    
+    const key = `olympiad_progress_${currentUser}`;
+    const saved = localStorage.getItem(key);
+    if (!saved) return;
+    try {
+        const data = JSON.parse(saved);
+        if (data.questions && Array.isArray(data.questions) && data.questions.length === QUESTIONS.length) {
+            QUESTIONS = data.questions;
+        }
+        if (data.userAnswers && Array.isArray(data.userAnswers) && data.userAnswers.length === QUESTIONS.length) {
+            userAnswers = data.userAnswers;
+        } else {
+            userAnswers = new Array(QUESTIONS.length).fill(null);
+        }
+        currentIndex = Math.min(Math.max(data.currentIndex || 0, 0), QUESTIONS.length - 1);
+        timeLeft = data.timeLeft !== undefined ? data.timeLeft : 4800;
+        quizFinished = data.quizFinished || false;
+    } catch(e) {
+        QUESTIONS = buildQuestions();
+        userAnswers = new Array(QUESTIONS.length).fill(null);
+        currentIndex = 0;
+        timeLeft = 4800;
+        quizFinished = false;
+    }
+}
+
+function saveProgress() {
+    const currentUser = localStorage.getItem('currentUser');
+    if (!currentUser) return;
+    
+    // Проверяем, уже ли олимпиада завершена
+    const key = `olympiad_progress_${currentUser}`;
+    const saved = localStorage.getItem(key);
+    if (saved) {
+        const data = JSON.parse(saved);
+        if (data.quizFinished) {
+            return; // Олимпиада уже пройдена, сохранение запрещено
+        }
+    }
+    
+    const key_save = `olympiad_progress_${currentUser}`;
+    const data = {
+        questions: QUESTIONS,
+        userAnswers: userAnswers,
+        currentIndex: currentIndex,
+        timeLeft: timeLeft,
+        quizFinished: quizFinished
+    };
+    localStorage.setItem(key_save, JSON.stringify(data));
+}
+
+// ==================== ОСНОВНОЙ КОД ====================
+const timerEl = document.getElementById('timer');
+const navContainer = document.getElementById('questionsNav');
+const questionTextEl = document.getElementById('questionText');
+const optionsContainer = document.getElementById('optionsContainer');
+const prevBtn = document.getElementById('prevBtn');
+const nextBtn = document.getElementById('nextBtn');
+const submitBtn = document.getElementById('submitQuizBtn');
+const resultBlockDiv = document.getElementById('resultBlock');
+const answeredCounterSpan = document.getElementById('answeredCounter');
+const finalScoreSpan = document.getElementById('finalScore');
+
+let timerInterval = null;
+
+function startTimer() {
+    if (timerInterval) clearInterval(timerInterval);
+    timerInterval = setInterval(() => {
+        timeLeft--;
+        updateTimerDisplay();
+       saveProgress();
+        if (timeLeft <= 300) timerEl.classList.add('low');
+        if (timeLeft <= 0) finishQuiz(true);
+    }, 1000);
+}
+
+function updateTimerDisplay() {
+    const m = Math.floor(timeLeft / 60);
+    const s = timeLeft % 60;
+    timerEl.textContent = `⏱ ${m.toString().padStart(2,'0')}:${s.toString().padStart(2,'0')}`;
+}
+
+function stopTimer() {
+    if (timerInterval) clearInterval(timerInterval);
+}
+
+function updateAnsweredCounter() {
+    const count = userAnswers.filter(a => a !== null).length;
+    answeredCounterSpan.textContent = `Отвечено: ${count} / ${QUESTIONS.length}`;
+    renderNavButtons();
+}
+
+function renderNavButtons() {
+    navContainer.innerHTML = '';
+    for (let i = 0; i < QUESTIONS.length; i++) {
+        const btn = document.createElement('button');
+        btn.textContent = i + 1;
+        btn.classList.add('nav-question-btn');
+        if (i === currentIndex && !quizFinished) btn.classList.add('active');
+        if (userAnswers[i] != null) btn.classList.add('answered');
+        btn.onclick = () => {
+            if (quizFinished) return;
+            currentIndex = i;
+            renderCurrentQuestion();
+            renderNavButtons();
+        };
+        navContainer.appendChild(btn);
+    }
+}
+
+function renderCurrentQuestion() {
+    if (quizFinished) return;
+    const q = QUESTIONS[currentIndex];
+    questionTextEl.textContent = `${currentIndex + 1}. ${q.text}`;
+    optionsContainer.innerHTML = '';
+
+    q.options.forEach((optText, idx) => {
+        const div = document.createElement('div');
+        div.className = 'option-item';
+        if (userAnswers[currentIndex] === optText) div.classList.add('selected');
+
+        const radio = document.createElement('span');
+        radio.className = 'option-radio';
+        const textSpan = document.createElement('span');
+        textSpan.className = 'option-text';
+        textSpan.textContent = `${String.fromCharCode(65 + idx)}. ${optText}`;
+
+        div.append(radio, textSpan);
+
+        div.onclick = () => {
+            userAnswers[currentIndex] = optText;
+            renderCurrentQuestion();
+            updateAnsweredCounter();
+            saveProgress();
+        };
+        optionsContainer.appendChild(div);
+    });
+}
+
+function calculateScore() {
+    return userAnswers.reduce((score, answer, i) => 
+        (answer === QUESTIONS[i].correctText) ? score + 1 : score, 0);
+}
+
+function finishQuiz() {
+    if (quizFinished) return;
+    quizFinished = true;
+    stopTimer();
+    saveProgress();
+
+    const correct = calculateScore();
+    const percent = Math.round((correct / 100) * 100);
+    finalScoreSpan.textContent = `Результат: ${correct} из 100 (${percent}%)`;
+    resultBlockDiv.style.display = 'block';
+    document.getElementById('questionCard').style.opacity = '0.5';
+    document.getElementById('questionCard').style.pointerEvents = 'none';
+
+    const currentUser = localStorage.getItem('currentUser');
+    if (currentUser) {
+        const certificateData = {
+            login: currentUser,
+            score: correct,
+            percent: percent,
+            date: new Date().toLocaleString('ru-RU')
+        };
+        localStorage.setItem('sibgiu_lastQuizResult', JSON.stringify(certificateData));
+    }
+
+    // Сохраняем результат пользователя
+    saveUserResult(correct, percent).then(() => {
+        // Перенаправляем на страницу ввода данных для сертификата
+        window.location.href = 'certificate-form.html';
+    });
+}
+
+function saveUserResult(score, percent) {
+    const currentUser = localStorage.getItem('currentUser');
+    if (!currentUser) return;
+    
+    let results = JSON.parse(localStorage.getItem('olympiad_results')) || {};
+    if (!results[currentUser]) {
+        results[currentUser] = [];
+    }
+    
+    const date = new Date().toLocaleString('ru-RU');
+    results[currentUser].push({
+        score: score,
+        percent: percent,
+        date: date,
+        answers: userAnswers.slice()
+    });
+    
+    localStorage.setItem('olympiad_results', JSON.stringify(results));
+    return Promise.resolve();
+}
+
+// Запрет копирования
+document.addEventListener('copy', e => e.preventDefault());
+document.addEventListener('contextmenu', e => {
+    if (e.target.closest('.question-card')) e.preventDefault();
+});
+
+// === Обработка авторизации и кнопок ===
+function updateAuthButton() {
+    const currentUser = localStorage.getItem('currentUser');
+    const authButton = document.getElementById('authButton');
+    const buttonText = document.getElementById('buttonText');
+
+    if (currentUser) {
+        // Пользователь вошёл
+        buttonText.textContent = currentUser;
+        authButton.href = "#";
+        authButton.style.backgroundColor = "#0055bb";
+        authButton.style.color = "#ffffff";
+        authButton.style.borderColor = "#ffffff";
+    } else {
+        // Пользователь не вошёл
+        buttonText.textContent = "Вход";
+        authButton.href = "main.html";
+        authButton.style.backgroundColor = "#ffffff";
+        authButton.style.color = "#0055bb";
+        authButton.style.borderColor = "#0055bb";
+    }
+}
+
+function logout() {
+    localStorage.removeItem('currentUser');
+    updateAuthButton();
+    alert("Вы успешно вышли из аккаунта.");
+    window.location.href = 'main.html';
+}
+
+// Инициализация
+updateAuthButton();
+loadProgress();
+
+// Проверяем, уже ли пользователь прошел олимпиаду
+if (quizFinished) {
+    const correct = calculateScore();
+    const percent = Math.round((correct / 100) * 100);
+    finalScoreSpan.textContent = `Результат: ${correct} из 100 (${percent}%)`;
+    resultBlockDiv.style.display = 'block';
+    document.getElementById('questionCard').style.opacity = '0.5';
+    document.getElementById('questionCard').style.pointerEvents = 'none';
+    navContainer.style.display = 'none';
+} else {
+    updateTimerDisplay();
+    if (!quizFinished) startTimer();
+    renderNavButtons();
+    updateAnsweredCounter();
+    renderCurrentQuestion();
+}
+
+// Кнопки навигации
+prevBtn.onclick = () => {
+    if (quizFinished || currentIndex === 0) return;
+    currentIndex--;
+    renderCurrentQuestion();
+    renderNavButtons();
+};
+
+nextBtn.onclick = () => {
+    if (quizFinished) return;
+    if (currentIndex < QUESTIONS.length - 1) {
+        currentIndex++;
+        renderCurrentQuestion();
+        renderNavButtons();
+    } else {
+        const answered = userAnswers.filter(a => a !== null).length;
+        if (answered === QUESTIONS.length) {
+            if (confirm("Завершить олимпиаду?")) finishQuiz();
+        } else {
+            alert(`Ответьте на все вопросы! (${answered}/${QUESTIONS.length})`);
+        }
+    }
+};
+
+submitBtn.onclick = () => {
+    if (confirm("Завершить олимпиаду?")) finishQuiz();
+};
+</script>
+</body>
+</html>

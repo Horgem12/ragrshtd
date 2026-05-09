@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Данные для сертификата</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+            background: linear-gradient(135deg, #0b2b44 0%, #1a4d6f 100%);
+            min-height: 100vh;
+            padding: 30px 20px;
+            color: #f0f4fa;
+        }
+        .page-container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: rgba(255,255,255,0.95);
+            border-radius: 32px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+        .header {
+            background: #002642;
+            padding: 24px 32px;
+            border-bottom: 4px solid #ffb347;
+            color: white;
+        }
+        .header h1 {
+            font-size: 1.9rem;
+            margin-bottom: 8px;
+        }
+        .login-btn {
+            position: absolute;
+            top: 20px;
+            right: 40px;
+            padding: 10px 25px;
+            background-color: #ffffff;
+            color: #0055bb;
+            text-decoration: none;
+            font-weight: bold;
+            font-size: 16px;
+            border: 2px solid #0055bb;
+            border-radius: 5px;
+            transition: all 0.3s ease;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            z-index: 100;
+        }
+        .login-btn:hover {
+            background-color: #0055bb;
+            color: #ffffff;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+        }
+        .content {
+            padding: 32px;
+            color: #0f172a;
+        }
+        .info-box {
+            margin-bottom: 24px;
+            background: #eef2f7;
+            border-radius: 22px;
+            padding: 24px;
+            border: 1px solid #cbd5e1;
+            color: #1f2937;
+            line-height: 1.7;
+        }
+        .form-grid {
+            display: grid;
+            gap: 18px;
+        }
+        .form-grid input {
+            width: 100%;
+            padding: 14px 16px;
+            font-size: 1rem;
+            border-radius: 14px;
+            border: 1px solid #94a3b8;
+            outline: none;
+        }
+        .form-grid input:focus {
+            border-color: #2563eb;
+            box-shadow: 0 0 0 4px rgba(37,99,235,0.12);
+        }
+        .btn-primary {
+            display: inline-block;
+            margin-top: 18px;
+            padding: 14px 30px;
+            background: #0055bb;
+            color: #ffffff;
+            border-radius: 999px;
+            border: none;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        .btn-primary:hover {
+            background: #003f8a;
+        }
+        .error {
+            margin-top: 14px;
+            color: #b91c1c;
+            font-weight: bold;
+        }
+        .summary {
+            margin-top: 18px;
+            font-size: 1rem;
+            color: #334155;
+        }
+    </style>
+</head>
+<body>
+    <a href="main.html" id="authButton" class="login-btn">
+        <span class="user-icon">👤</span>
+        <span id="buttonText">Вход</span>
+    </a>
+
+    <div class="page-container">
+        <div class="header">
+            <h1>Данные для сертификата</h1>
+        </div>
+        <div class="content">
+            <div class="info-box">
+                <p>После завершения олимпиады введите свои фамилию, имя и город. Эти данные будут использованы для создания сертификата, который можно скачать в формате JPG.</p>
+                <p>Если вы ещё не завершили олимпиаду, вернитесь на страницу теста.</p>
+            </div>
+
+            <div class="summary" id="resultSummary"></div>
+
+            <div class="form-grid">
+                <input type="text" id="surnameInput" placeholder="Фамилия" autocomplete="family-name">
+                <input type="text" id="nameInput" placeholder="Имя" autocomplete="given-name">
+                <input type="text" id="cityInput" placeholder="Город" autocomplete="address-level2">
+            </div>
+
+            <button class="btn-primary" id="generateBtn">Создать сертификат</button>
+            <div class="error" id="formError"></div>
+        </div>
+    </div>
+
+    <script>
+        const authButton = document.getElementById('authButton');
+        const buttonText = document.getElementById('buttonText');
+        const resultSummary = document.getElementById('resultSummary');
+        const formError = document.getElementById('formError');
+
+        function updateAuthButton() {
+            const currentUser = localStorage.getItem('currentUser');
+            if (currentUser) {
+                buttonText.textContent = currentUser;
+                authButton.href = '#';
+                authButton.style.backgroundColor = '#0055bb';
+                authButton.style.color = '#ffffff';
+                authButton.style.borderColor = '#ffffff';
+            } else {
+                buttonText.textContent = 'Вход';
+                authButton.href = 'main.html';
+                authButton.style.backgroundColor = '#ffffff';
+                authButton.style.color = '#0055bb';
+                authButton.style.borderColor = '#0055bb';
+            }
+        }
+
+        function getLastResult() {
+            const data = JSON.parse(localStorage.getItem('sibgiu_lastQuizResult') || 'null');
+            return data;
+        }
+
+        function initForm() {
+            const currentUser = localStorage.getItem('currentUser');
+            const lastResult = getLastResult();
+            if (!currentUser || !lastResult) {
+                window.location.href = 'olimp.html';
+                return;
+            }
+            resultSummary.innerHTML = `Логин: <strong>${currentUser}</strong><br>Баллы: <strong>${lastResult.score} из 100</strong> (${lastResult.percent}%)`;
+        }
+
+        document.getElementById('generateBtn').addEventListener('click', () => {
+            const surname = document.getElementById('surnameInput').value.trim();
+            const name = document.getElementById('nameInput').value.trim();
+            const city = document.getElementById('cityInput').value.trim();
+            const currentUser = localStorage.getItem('currentUser');
+            const lastResult = getLastResult();
+
+            if (!surname || !name || !city) {
+                formError.textContent = 'Заполните все поля, пожалуйста.';
+                return;
+            }
+            if (!currentUser || !lastResult) {
+                window.location.href = 'olimp.html';
+                return;
+            }
+
+            const certificatePayload = {
+                login: currentUser,
+                surname,
+                name,
+                city,
+                score: lastResult.score,
+                percent: lastResult.percent,
+                date: lastResult.date
+            };
+            localStorage.setItem('sibgiu_certificate_payload', JSON.stringify(certificatePayload));
+            window.location.href = 'certificate.html';
+        });
+
+        updateAuthButton();
+        initForm();
+    </script>
+</body>
+</html>

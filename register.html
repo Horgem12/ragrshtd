@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Регистрация</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css">
+    <style>
+        .wrapper { max-width: 400px; margin: 50px auto; padding: 30px; }
+        .message {
+            padding: 12px;
+            margin: 15px 0;
+            border-radius: 5px;
+            text-align: center;
+            font-weight: bold;
+        }
+        .success { background: #d4edda; color: #155724; }
+        .error   { background: #f8d7da; color: #721c24; }
+        .back-link {
+            display: block;
+            text-align: center;
+            margin-top: 20px;
+            color: #0055bb;
+        }
+    </style>
+</head>
+<body>
+ <div class="wrapper">
+    <form id="registerForm">
+        <h1>Регистрация</h1>
+        
+        <div class="input-box">
+            <input type="text" id="regLogin" placeholder="Придумайте логин" required>
+            <i class='bx bx-user'></i>
+        </div>
+        <div class="input-box">
+            <input type="password" id="regPassword" placeholder="Придумайте пароль" required>
+            <i class='bx bx-lock'></i>
+        </div>
+        
+        <div class="button">
+            <button type="submit">Зарегистрироваться</button>
+        </div>
+        
+        <div id="message"></div>
+    </form>
+
+    <a href="main.html" class="back-link">← Вернуться на страницу входа</a>
+ </div>
+
+<script>
+    const registerForm = document.getElementById('registerForm');
+    const messageDiv = document.getElementById('message');
+
+    registerForm.addEventListener('submit', function(e) {
+        e.preventDefault();
+
+        const login = document.getElementById('regLogin').value.trim();
+        const password = document.getElementById('regPassword').value.trim();
+
+        if (login === '' || password === '') {
+            showMessage('Заполните все поля!', 'error');
+            return;
+        }
+
+        let users = JSON.parse(localStorage.getItem('registeredUsers')) || [];
+
+        // Проверка на существующий логин
+        if (users.some(user => user.login.toLowerCase() === login.toLowerCase())) {
+            showMessage('Пользователь с таким логином уже существует!', 'error');
+            return;
+        }
+
+        // Добавляем пользователя
+        users.push({
+            login: login,
+            password: password,
+            date: new Date().toLocaleString('ru-RU')
+        });
+
+        localStorage.setItem('registeredUsers', JSON.stringify(users));
+
+        showMessage('Регистрация прошла успешно! Сейчас вы будете перенаправлены...', 'success');
+
+        registerForm.reset();
+
+        setTimeout(() => {
+            window.location.href = 'main.html';
+        }, 1800);
+    });
+
+    function showMessage(text, type) {
+        messageDiv.textContent = text;
+        messageDiv.className = `message ${type}`;
+    }
+</script>
+
+</body>
+</html>

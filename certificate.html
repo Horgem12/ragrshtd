@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ваш сертификат</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+            background: linear-gradient(135deg, #0b2b44 0%, #1a4d6f 100%);
+            min-height: 100vh;
+            padding: 30px 20px;
+            color: #f0f4fa;
+        }
+        .page-container {
+            max-width: 1100px;
+            margin: 0 auto;
+            background: rgba(255,255,255,0.95);
+            border-radius: 32px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+        .header {
+            background: #002642;
+            padding: 24px 32px;
+            border-bottom: 4px solid #ffb347;
+            color: white;
+        }
+        .header h1 {
+            font-size: 1.9rem;
+            margin-bottom: 8px;
+        }
+        .login-btn {
+            position: absolute;
+            top: 20px;
+            right: 40px;
+            padding: 10px 25px;
+            background-color: #ffffff;
+            color: #0055bb;
+            text-decoration: none;
+            font-weight: bold;
+            font-size: 16px;
+            border: 2px solid #0055bb;
+            border-radius: 5px;
+            transition: all 0.3s ease;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            z-index: 100;
+        }
+        .login-btn:hover {
+            background-color: #0055bb;
+            color: #ffffff;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+        }
+        .content {
+            padding: 32px;
+            color: #0f172a;
+        }
+        .certificate-preview {
+            background: linear-gradient(180deg, #ffffff 0%, #f3f7fb 100%);
+            border: 2px solid #cbd5e1;
+            border-radius: 28px;
+            padding: 32px;
+            color: #1f2937;
+            box-shadow: 0 20px 40px rgba(15, 23, 42, 0.08);
+        }
+        .certificate-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px;
+            margin-bottom: 28px;
+        }
+        .certificate-header .title {
+            font-size: 2rem;
+            font-weight: 800;
+        }
+        .certificate-text {
+            margin-bottom: 24px;
+            line-height: 1.7;
+        }
+        .certificate-field {
+            margin-bottom: 16px;
+            padding: 18px 22px;
+            background: #eef2f7;
+            border-radius: 18px;
+            border: 1px solid #cbd5e1;
+        }
+        .certificate-field strong {
+            display: block;
+            margin-bottom: 6px;
+            color: #0f172a;
+        }
+        .certificate-field span {
+            color: #334155;
+            font-size: 1.05rem;
+        }
+        .button-row {
+            margin-top: 26px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 16px;
+        }
+        .btn-primary,
+        .btn-secondary {
+            padding: 14px 28px;
+            border-radius: 999px;
+            border: none;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .btn-primary {
+            background: #0055bb;
+            color: #ffffff;
+        }
+        .btn-primary:hover {
+            background: #003f8a;
+        }
+        .btn-secondary {
+            background: #e2e8f0;
+            color: #0f172a;
+        }
+        .btn-secondary:hover {
+            background: #cbd5e1;
+        }
+        .preview-image {
+            margin-top: 26px;
+            width: 100%;
+            max-width: 100%;
+            border-radius: 20px;
+            border: 1px solid #cbd5e1;
+        }
+    </style>
+</head>
+<body>
+    <a href="main.html" id="authButton" class="login-btn">
+        <span class="user-icon">👤</span>
+        <span id="buttonText">Вход</span>
+    </a>
+    <div class="page-container">
+        <div class="header">
+            <h1>Ваш сертификат</h1>
+        </div>
+        <div class="content">
+            <div class="certificate-preview" id="certificatePreview">
+                <div class="certificate-header">
+                    <div class="title">Сертификат участника</div>
+                    <div style="color:#0f172a; font-weight:700;">Олимпиада</div>
+                </div>
+                <div class="certificate-text" id="certificateDescription">Пользователь, успешно завершивший олимпиаду, получает персональный сертификат участника.</div>
+                <div class="certificate-field"><strong>Логин</strong><span id="certLogin"></span></div>
+                <div class="certificate-field"><strong>Фамилия и имя</strong><span id="certFullName"></span></div>
+                <div class="certificate-field"><strong>Город</strong><span id="certCity"></span></div>
+                <div class="certificate-field"><strong>Баллы</strong><span id="certScore"></span></div>
+                <div class="certificate-field"><strong>Дата</strong><span id="certDate"></span></div>
+            </div>
+            <div class="button-row">
+                <button class="btn-primary" id="downloadBtn">Скачать JPG</button>
+                <a class="btn-secondary" href="certificate-form.html">← Вернуться к форме</a>
+            </div>
+            <img id="certImage" class="preview-image" alt="Предпросмотр сертификата" />
+        </div>
+    </div>
+    <canvas id="certCanvas" width="1200" height="900" style="display:none;"></canvas>
+    <script>
+        const authButton = document.getElementById('authButton');
+        const buttonText = document.getElementById('buttonText');
+        const certLogin = document.getElementById('certLogin');
+        const certFullName = document.getElementById('certFullName');
+        const certCity = document.getElementById('certCity');
+        const certScore = document.getElementById('certScore');
+        const certDate = document.getElementById('certDate');
+        const certImage = document.getElementById('certImage');
+        const downloadBtn = document.getElementById('downloadBtn');
+        const canvas = document.getElementById('certCanvas');
+        const ctx = canvas.getContext('2d');
+
+        function updateAuthButton() {
+            const currentUser = localStorage.getItem('currentUser');
+            if (currentUser) {
+                buttonText.textContent = currentUser;
+                authButton.href = '#';
+                authButton.style.backgroundColor = '#0055bb';
+                authButton.style.color = '#ffffff';
+                authButton.style.borderColor = '#ffffff';
+            } else {
+                buttonText.textContent = 'Вход';
+                authButton.href = 'main.html';
+                authButton.style.backgroundColor = '#ffffff';
+                authButton.style.color = '#0055bb';
+                authButton.style.borderColor = '#0055bb';
+            }
+        }
+
+        function getCertificatePayload() {
+            return JSON.parse(localStorage.getItem('sibgiu_certificate_payload') || 'null');
+        }
+
+        function renderCertificate(payload) {
+            if (!payload) {
+                window.location.href = 'certificate-form.html';
+                return;
+            }
+            certLogin.textContent = payload.login;
+            certFullName.textContent = `${payload.surname} ${payload.name}`;
+            certCity.textContent = payload.city;
+            certScore.textContent = `${payload.score} из 100 (${payload.percent}%)`;
+            certDate.textContent = payload.date;
+            generateCanvas(payload);
+            certImage.src = canvas.toDataURL('image/jpeg', 0.92);
+        }
+
+        function generateCanvas(payload) {
+            const width = canvas.width;
+            const height = canvas.height;
+            ctx.clearRect(0, 0, width, height);
+            ctx.fillStyle = '#f8fafc';
+            ctx.fillRect(0, 0, width, height);
+
+            // Background blocks
+            ctx.fillStyle = '#eef2f7';
+            ctx.fillRect(60, 60, width - 120, height - 120);
+            ctx.fillStyle = '#dbeafe';
+            ctx.fillRect(80, 80, width - 160, 180);
+
+            // Border
+            ctx.strokeStyle = '#94a3b8';
+            ctx.lineWidth = 8;
+            ctx.strokeRect(40, 40, width - 80, height - 80);
+            ctx.strokeStyle = '#c7d2fe';
+            ctx.lineWidth = 4;
+            ctx.strokeRect(60, 60, width - 120, height - 120);
+
+            // Header text
+            ctx.fillStyle = '#0f172a';
+            ctx.font = 'bold 54px Segoe UI';
+            ctx.fillText('Сертификат участника', 120, 155);
+
+            ctx.font = '500 28px Segoe UI';
+            ctx.fillStyle = '#334155';
+            ctx.fillText('Настоящим подтверждается, что', 120, 220);
+
+            ctx.font = 'bold 44px Segoe UI';
+            ctx.fillStyle = '#1e3a8a';
+            ctx.fillText(`${payload.surname} ${payload.name}`, 120, 300);
+
+            ctx.font = '500 28px Segoe UI';
+            ctx.fillStyle = '#334155';
+            ctx.fillText('проживающий(ая) в городе', 120, 360);
+            ctx.font = 'bold 32px Segoe UI';
+            ctx.fillText(payload.city, 120, 410);
+
+            ctx.fillStyle = '#0f172a';
+            ctx.font = '500 26px Segoe UI';
+            ctx.fillText('Успешно завершил(а) олимпиаду и набрал(а)', 120, 490);
+            ctx.font = 'bold 40px Segoe UI';
+            ctx.fillStyle = '#0f172a';
+            ctx.fillText(`${payload.score} из 100`, 120, 545);
+
+            ctx.strokeStyle = '#93c5fd';
+            ctx.lineWidth = 4;
+            ctx.beginPath();
+            ctx.moveTo(120, 580);
+            ctx.lineTo(width - 120, 580);
+            ctx.stroke();
+
+            ctx.font = '500 24px Segoe UI';
+            ctx.fillStyle = '#475569';
+            ctx.fillText(`Логин: ${payload.login}`, 120, 640);
+            ctx.fillText(`Дата: ${payload.date}`, 120, 690);
+
+            ctx.fillStyle = '#0f172a';
+            ctx.font = 'bold 36px Segoe UI';
+            ctx.fillText('СибГИУ', width - 360, height - 160);
+
+            // Decorative corners
+            ctx.fillStyle = '#bfdbfe';
+            ctx.fillRect(100, 100, 12, 120);
+            ctx.fillRect(100, 100, 120, 12);
+            ctx.fillRect(width - 220, height - 220, 12, 120);
+            ctx.fillRect(width - 220, height - 220, 120, 12);
+        }
+
+        downloadBtn.addEventListener('click', () => {
+            const payload = getCertificatePayload();
+            if (!payload) {
+                window.location.href = 'certificate-form.html';
+                return;
+            }
+            const link = document.createElement('a');
+            link.href = canvas.toDataURL('image/jpeg', 0.92);
+            link.download = `certificate_${payload.login}.jpg`;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        });
+
+        updateAuthButton();
+        renderCertificate(getCertificatePayload());
+    </script>
+</body>
+</html>

@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Пользователи - Админ панель</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f4f4;
+            padding: 20px;
+        }
+        h1 {
+            text-align: center;
+            color: #0055bb;
+        }
+        table {
+            width: 100%;
+            max-width: 800px;
+            margin: 20px auto;
+            border-collapse: collapse;
+            background: white;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            border-radius: 8px;
+            overflow: hidden;
+        }
+        th, td {
+            padding: 12px 15px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+        th {
+            background-color: #0055bb;
+            color: white;
+        }
+        tr:hover {
+            background-color: #f1f1f1;
+        }
+        .empty {
+            text-align: center;
+            padding: 30px;
+            color: #888;
+            font-style: italic;
+        }
+    </style>
+</head>
+<body>
+    <h1>Таблица зарегистрированных пользователей</h1>
+    
+    <table id="usersTable">
+        <thead>
+            <tr>
+                <th>№</th>
+                <th>Логин</th>
+                <th>Пароль</th>
+                <th>Дата регистрации</th>
+            </tr>
+        </thead>
+        <tbody>
+            <!-- Сюда будут добавляться пользователи через JavaScript -->
+        </tbody>
+    </table>
+
+    <p style="text-align:center; color:#666; margin-top:30px;">
+        Пока пользователей нет. После создания регистрации они будут появляться здесь.
+    </p>
+
+<script>
+// Массив пользователей (пока пустой)
+let users = [];
+
+// Функция отрисовки таблицы
+function renderTable() {
+    const tbody = document.querySelector('#usersTable tbody');
+    tbody.innerHTML = '';
+
+    if (users.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="4" class="empty">Пока нет зарегистрированных пользователей</td></tr>`;
+        return;
+    }
+
+    users.forEach((user, index) => {
+        const row = document.createElement('tr');
+        row.innerHTML = `
+            <td>${index + 1}</td>
+            <td><strong>${user.login}</strong></td>
+            <td>${user.password}</td>
+            <td>${user.date}</td>
+        `;
+        tbody.appendChild(row);
+    });
+}
+
+// Загружаем пользователей из localStorage при открытии страницы
+function loadUsers() {
+    const savedUsers = localStorage.getItem('registeredUsers');
+    if (savedUsers) {
+        users = JSON.parse(savedUsers);
+    }
+    renderTable();
+}
+
+loadUsers();
+</script>
+
+</body>
+</html>
